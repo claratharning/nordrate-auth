@@ -36,28 +36,52 @@
     <p id="status">Kontrollerar bekräftelsen...</p>
   </main>
 
-  <script>
-    const statusElement = document.getElementById("status");
+  
+<script>
+  const statusElement = document.getElementById("status");
 
-    const params = new URLSearchParams(
-      window.location.hash.substring(1)
+  const params = new URLSearchParams(
+    window.location.hash.substring(1)
+  );
+
+  const accessToken = params.get("access_token");
+  const refreshToken = params.get("refresh_token");
+  const expiresAt = params.get("expires_at");
+  const errorDescription = params.get("error_description");
+
+  if (errorDescription) {
+    statusElement.textContent =
+      "Bekräftelsen misslyckades: " + errorDescription;
+
+  } else if (accessToken && refreshToken) {
+    statusElement.textContent =
+      "E-postadressen är bekräftad. Ansluter till NordRate...";
+
+    chrome.runtime.sendMessage(
+      "okbbhhimcdcacpmmplhimemdfoicglob",
+      {
+        type: "SUPABASE_AUTH_SUCCESS",
+        access_token: accessToken,
+        refresh_token: refreshToken,
+        expires_at: expiresAt ? Number(expiresAt) : null
+      },
+      (response) => {
+        if (chrome.runtime.lastError || !response || !response.success) {
+          statusElement.textContent =
+            "Bekräftelsen lyckades, men NordRate kunde inte öppnas. Öppna tillägget manuellt.";
+        } else {
+          statusElement.textContent =
+            "Klart! NordRate öppnas nu.";
+        }
+      }
     );
 
-    const accessToken = params.get("access_token");
-    const refreshToken = params.get("refresh_token");
-    const errorDescription = params.get("error_description");
+  } else {
+    statusElement.textContent =
+      "Ingen bekräftelseinformation hittades. Öppna länken i bekräftelsemejlet igen.";
+  }
+</script>
 
-    if (errorDescription) {
-      statusElement.textContent =
-        "Bekräftelsen misslyckades: " + errorDescription;
-    } else if (accessToken && refreshToken) {
-      statusElement.textContent =
-        "E-postadressen är bekräftad. Anslutning till NordRate förbereds.";
-    } else {
-      statusElement.textContent =
-        "Ingen bekräftelseinformation hittades. Öppna länken i bekräftelsemejlet igen.";
-    }
-  </script>
 </body>
 </html>
 
