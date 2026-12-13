@@ -33,8 +33,31 @@
 <body>
   <main>
     <h1>E-postbekräftelse</h1>
-    <p>Du har kommit till NordRates bekräftelsesida.</p>
-    <p>Om du öppnade sidan via ett bekräftelsemejl är nästa steg att återvända till NordRate.</p>
+    <p id="status">Kontrollerar bekräftelsen...</p>
   </main>
+
+  <script>
+    const statusElement = document.getElementById("status");
+
+    const params = new URLSearchParams(
+      window.location.hash.substring(1)
+    );
+
+    const accessToken = params.get("access_token");
+    const refreshToken = params.get("refresh_token");
+    const errorDescription = params.get("error_description");
+
+    if (errorDescription) {
+      statusElement.textContent =
+        "Bekräftelsen misslyckades: " + errorDescription;
+    } else if (accessToken && refreshToken) {
+      statusElement.textContent =
+        "E-postadressen är bekräftad. Anslutning till NordRate förbereds.";
+    } else {
+      statusElement.textContent =
+        "Ingen bekräftelseinformation hittades. Öppna länken i bekräftelsemejlet igen.";
+    }
+  </script>
 </body>
 </html>
+
